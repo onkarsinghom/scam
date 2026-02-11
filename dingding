@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Valentine Chaos</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* floating hearts */
+.heart {
+  position: absolute;
+  color: rgba(255,255,255,0.8);
+  font-size: 22px;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(100vh); opacity: 1; }
+  to { transform: translateY(-10vh); opacity: 0; }
+}
+
+#app {
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 5;
+}
+
+h1 {
+  color: white;
+  font-size: 2.5rem;
+  margin-top: 120px;
+  text-shadow: 0 0 20px rgba(255,255,255,0.7);
+}
+
+button {
+  padding: 14px 26px;
+  font-size: 18px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  position: absolute;
+  transition: 0.25s;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+}
+
+#noBtn { background:#ff4d6d; color:white; }
+#yesBtn { background:#4caf50; color:white; display:none; }
+
+#gif {
+  display:none;
+  margin-top: 20px;
+}
+
+img {
+  width: 260px;
+  border-radius: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+<h1 id="question">Will you be my valentine?</h1>
+
+<button id="noBtn">No</button>
+<button id="yesBtn">Yes</button>
+
+<div id="gif">
+<img src="https://media.giphy.com/media/3oz8xAFtqoOUUrsh7W/giphy.gif">
+</div>
+</div>
+
+<audio id="dodgeSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+<audio id="winSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const question = document.getElementById("question");
+const gif = document.getElementById("gif");
+const dodgeSound = document.getElementById("dodgeSound");
+const winSound = document.getElementById("winSound");
+
+let stage = 1;
+
+/* center helper */
+function center(btn){
+  btn.style.left = "50%";
+  btn.style.top = "60%";
+  btn.style.transform = "translate(-50%,-50%)";
+}
+
+/* random move */
+function move(btn){
+  const pad = 20;
+  const x = Math.random()*(window.innerWidth-btn.offsetWidth-pad);
+  const y = Math.random()*(window.innerHeight-btn.offsetHeight-pad);
+  btn.style.left = x+"px";
+  btn.style.top = y+"px";
+  btn.style.transform = "none";
+  dodgeSound.currentTime = 0;
+  dodgeSound.play();
+}
+
+center(noBtn);
+
+/* PART 1 + 2 */
+noBtn.addEventListener("mouseenter", () => {
+  if(stage===1){
+    question.textContent="How dare you?";
+    move(noBtn);
+    stage=2;
+  }
+  else if(stage===2){
+    question.textContent="Are you sure?";
+    move(noBtn);
+    yesBtn.style.display="block";
+    move(yesBtn);
+    stage=3;
+  }
+});
+
+/* PART 3 */
+yesBtn.addEventListener("mouseenter", () => {
+  if(stage===3) move(yesBtn);
+});
+
+/* PART 4 */
+noBtn.addEventListener("click", () => {
+  if(stage!==3) return;
+
+  question.textContent=
+  "Good Girl, You must accept the fact that you are stuck with me! So will you be my valentine?";
+
+  noBtn.style.display="none";
+  center(yesBtn);
+  stage=4;
+});
+
+/* PART 5 */
+yesBtn.addEventListener("click", () => {
+  if(stage!==4) return;
+
+  question.textContent="YAY!!! ❤️";
+  yesBtn.style.display="none";
+  gif.style.display="block";
+  winSound.play();
+
+  confetti({
+    particleCount:300,
+    spread:120,
+    origin:{y:0.6}
+  });
+});
+
+/* floating hearts generator */
+setInterval(()=>{
+  const heart=document.createElement("div");
+  heart.className="heart";
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.animationDuration=3+Math.random()*3+"s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+},400);
+</script>
+
+</body>
+</html>
